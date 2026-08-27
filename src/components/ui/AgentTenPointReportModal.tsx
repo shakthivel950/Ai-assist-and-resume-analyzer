@@ -78,44 +78,45 @@ export function AgentTenPointReportModal({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-fadeIn">
-      <div className="bg-[#090b14] border border-slate-700/80 rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-[0_25px_70px_rgba(0,0,0,0.85)] overflow-hidden">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 md:p-6 animate-fadeIn">
+      <div className="bg-[#090b14] border border-slate-700/80 rounded-3xl w-full max-w-5xl max-h-[94vh] flex flex-col shadow-[0_25px_70px_rgba(0,0,0,0.85)] overflow-hidden">
         
         {/* Modal Top Bar */}
-        <div className="px-6 py-5 border-b border-slate-800 bg-slate-900/60 flex items-center justify-between">
+        <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-800 bg-slate-900/60 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-slate-950 font-bold shadow-lg shadow-cyan-950/50">
-              <Sparkles className="w-5 h-5 text-slate-950" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-slate-950 font-bold shadow-lg shadow-cyan-950/50 shrink-0">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-slate-950" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-white tracking-tight">AI Resume Analysis Agent Report</h2>
-                <span className="px-2.5 py-0.5 rounded-full bg-cyan-950 border border-cyan-500/40 text-cyan-400 text-[10px] font-bold tracking-wide uppercase">
+                <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">AI Resume Analysis Report</h2>
+                <span className="px-2 py-0.5 rounded-full bg-cyan-950 border border-cyan-500/40 text-cyan-400 text-[9px] sm:text-[10px] font-bold tracking-wide uppercase">
                   10-Point Audit
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="text-[11px] sm:text-xs text-slate-400">
                 Candidate: <strong className="text-slate-200">{analysis.candidateProfile.name}</strong> • Target: <strong className="text-cyan-300">{targetRole.title}</strong>
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 ml-auto">
             <button
               onClick={handleCopyMarkdown}
-              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-all"
+              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-all"
               title="Copy Formatted Markdown Report"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? 'Copied Markdown' : 'Copy Report'}</span>
+              <span className="hidden xs:inline">{copied ? 'Copied' : 'Copy'}</span>
             </button>
 
             <button
               onClick={handleDownload}
-              className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs transition-all"
+              className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs transition-all flex items-center gap-1"
               title="Download Markdown File"
             >
               <Download className="w-4 h-4" />
+              <span className="hidden sm:inline">Download</span>
             </button>
 
             <button
@@ -128,16 +129,16 @@ export function AgentTenPointReportModal({
         </div>
 
         {/* Source of Truth Notice */}
-        <div className="px-6 py-2 bg-blue-950/30 border-b border-blue-900/30 flex items-center justify-between text-[11px] text-blue-300">
+        <div className="px-4 sm:px-6 py-2 bg-blue-950/30 border-b border-blue-900/30 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px] text-blue-300">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span><strong>Strict Isolation Rule Applied</strong>: Evaluated solely on the currently uploaded resume content. Missing sections marked "Not mentioned".</span>
+            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span><strong>Candidate Isolation Enforced</strong>: Evaluated solely on the uploaded document. Missing sections marked &quot;Not mentioned&quot;.</span>
           </div>
           <span className="font-mono text-[10px] text-slate-400">Score: {analysis.resumeScore}/100</span>
         </div>
 
         {/* Modal Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-8 print:p-0">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 sm:space-y-8 print:p-0">
           
           {/* Top Score Dashboard */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">

@@ -68,12 +68,12 @@ export function ResourcesPage() {
           </div>
 
           {/* Type toggles */}
-          <div className="flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl text-xs">
+          <div className="flex flex-wrap items-center gap-1 bg-slate-900 p-1 rounded-xl text-xs">
             {types.map(type => (
               <button
                 key={type}
                 onClick={() => setSelectedType(type)}
-                className={`px-3 py-1 rounded-lg capitalize font-medium transition-all ${
+                className={`px-2.5 sm:px-3 py-1 rounded-lg capitalize font-medium transition-all ${
                   selectedType === type ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
                 }`}
               >

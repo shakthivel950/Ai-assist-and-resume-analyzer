@@ -206,37 +206,37 @@ export function RoadmapPage() {
       )}
 
       {/* Navigation Sub-Tabs: Phases vs Portfolio Projects vs Interview Prep */}
-      <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-slate-900/80 border border-slate-800 max-w-md">
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-slate-900/80 border border-slate-800 w-full sm:max-w-md">
         <button
           id="roadmap-subtab-phases"
           onClick={() => setActiveSection('phases')}
-          className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+          className={`flex-1 py-2 px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
             activeSection === 'phases' 
               ? 'bg-cyan-500 text-slate-950 shadow-md' 
               : 'text-slate-400 hover:text-white'
           }`}
         >
           <Layers className="w-4 h-4" />
-          <span>Phases & Milestones</span>
+          <span>Phases</span>
         </button>
 
         <button
           id="roadmap-subtab-projects"
           onClick={() => setActiveSection('projects')}
-          className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+          className={`flex-1 py-2 px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
             activeSection === 'projects' 
               ? 'bg-cyan-500 text-slate-950 shadow-md' 
               : 'text-slate-400 hover:text-white'
           }`}
         >
           <Code2 className="w-4 h-4" />
-          <span>Portfolio Projects</span>
+          <span>Projects</span>
         </button>
 
         <button
           id="roadmap-subtab-interview"
           onClick={() => setActiveSection('interview')}
-          className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+          className={`flex-1 py-2 px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
             activeSection === 'interview' 
               ? 'bg-cyan-500 text-slate-950 shadow-md' 
               : 'text-slate-400 hover:text-white'

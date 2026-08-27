@@ -137,7 +137,7 @@ export function SettingsPage() {
         <div className="space-y-4 text-xs">
           <div>
             <span className="text-slate-300 block mb-2 font-semibold">3D Canvas Quality Mode:</span>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {(['high', 'balanced', 'low'] as const).map(q => (
                 <button
                   key={q}
@@ -170,7 +170,7 @@ export function SettingsPage() {
       </div>
 
       {/* 3. Demo Dataset Tools */}
-      <div className="p-6 md:p-8 rounded-3xl glass-panel-interactive border-slate-800 flex items-center justify-between gap-4">
+      <div className="p-6 md:p-8 rounded-3xl glass-panel-interactive border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h3 className="text-base font-bold text-white">Sample Dataset Control</h3>
           <p className="text-xs text-slate-400 mt-0.5">

@@ -140,7 +140,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </div>
 
           {/* Connected Flow Steps */}
-          <div className="grid grid-cols-2 md:grid-cols-6 gap-3 relative">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 relative">
             {[
               { title: '1. Resume', icon: FileText, desc: 'Upload PDF / DOCX' },
               { title: '2. AI Brain', icon: Cpu, desc: 'Gemini Neural Parse' },
@@ -153,13 +153,13 @@ export function HomePage({ onNavigate }: HomePageProps) {
               return (
                 <div 
                   key={idx} 
-                  className="p-4 rounded-2xl bg-white/5 border border-white/10 text-center hover:border-blue-500/40 hover:bg-white/10 transition-all group backdrop-blur-md"
+                  className="p-3.5 sm:p-4 rounded-2xl bg-white/5 border border-white/10 text-center hover:border-blue-500/40 hover:bg-white/10 transition-all group backdrop-blur-md"
                 >
-                  <div className="w-10 h-10 mx-auto rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-2 group-hover:scale-110 transition-transform">
-                    <Icon className="w-5 h-5" />
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-2 group-hover:scale-110 transition-transform">
+                    <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
-                  <h4 className="text-xs font-bold text-white">{step.title}</h4>
-                  <p className="text-[11px] text-gray-400 mt-0.5">{step.desc}</p>
+                  <h4 className="text-xs font-bold text-white truncate">{step.title}</h4>
+                  <p className="text-[10px] sm:text-[11px] text-gray-400 mt-0.5">{step.desc}</p>
                 </div>
               );
             })}
@@ -181,7 +181,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Card 1: Resume Intelligence */}
           <TiltCard
             id="feature-card-resume-intelligence"
@@ -221,7 +221,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               <div>
                 <h3 className="text-xl font-bold text-white mb-2">Skill Gap Detection</h3>
                 <p className="text-gray-300 text-sm leading-relaxed">
-                  Discover the skills you need to become job-ready, visualized in an interactive 3D skill galaxy.
+                  Compare your validated profile with target role expectations to find missing critical skills.
                 </p>
               </div>
             </div>
@@ -229,33 +229,33 @@ export function HomePage({ onNavigate }: HomePageProps) {
               onClick={() => onNavigate('skill-gap')}
               className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-purple-400 hover:text-purple-300 transition-colors"
             >
-              <span>Inspect 3D Gap Matrix</span>
+              <span>Explore Skill Radar</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </TiltCard>
 
-          {/* Card 3: AI Learning Roadmap */}
+          {/* Card 3: Dynamic Roadmap */}
           <TiltCard
-            id="feature-card-learning-roadmap"
-            glowColor="rgba(59, 130, 246, 0.3)"
-            className="flex flex-col justify-between glass-panel"
+            id="feature-card-roadmap"
+            glowColor="rgba(34, 197, 94, 0.25)"
+            className="flex flex-col justify-between glass-panel sm:col-span-2 lg:col-span-1"
           >
             <div className="space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shadow-md">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-md">
                 <Rocket className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-white mb-2">AI Learning Roadmap</h3>
+                <h3 className="text-xl font-bold text-white mb-2">Learning Roadmap</h3>
                 <p className="text-gray-300 text-sm leading-relaxed">
-                  Get a personalized path to close your skill gaps with curated resources, checkpoints, and time estimates.
+                  Step-by-step weekly action plan with verified courses, documentation, and portfolio projects.
                 </p>
               </div>
             </div>
             <button
               onClick={() => onNavigate('roadmap')}
-              className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition-colors"
+              className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors"
             >
-              <span>Explore Personalized Roadmap</span>
+              <span>Generate Roadmap</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </TiltCard>

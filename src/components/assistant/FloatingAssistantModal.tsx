@@ -45,19 +45,19 @@ export function FloatingAssistantModal() {
       <button
         id="floating-ai-assistant-orb-btn"
         onClick={() => setAssistantOpen(true)}
-        className="fixed bottom-6 right-6 z-50 p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 shadow-2xl hover:scale-105 active:scale-95 transition-all group flex items-center gap-3 backdrop-blur-2xl"
+        className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40 p-2.5 sm:p-3 rounded-2xl bg-[#0a0b14]/90 hover:bg-slate-900 border border-cyan-500/40 shadow-2xl hover:scale-105 active:scale-95 transition-all group flex items-center gap-2.5 sm:gap-3 backdrop-blur-2xl"
         title="Open SkillSphere AI Mentor"
       >
-        <div className="relative w-10 h-10 flex items-center justify-center">
-          <div className="w-8 h-8 rounded-full bg-blue-500/20 animate-ping absolute" />
-          <Bot className="w-6 h-6 text-blue-400 group-hover:rotate-12 transition-transform" />
+        <div className="relative w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-cyan-500/20 animate-ping absolute" />
+          <Bot className="w-5 h-5 sm:w-6 sm:h-6 text-cyan-400 group-hover:rotate-12 transition-transform" />
         </div>
-        <div className="text-left pr-2 hidden sm:block">
+        <div className="text-left pr-1.5 hidden xs:block sm:block">
           <div className="text-xs font-bold text-white flex items-center gap-1.5">
-            <span>SkillSphere AI</span>
+            <span>AI Mentor</span>
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           </div>
-          <span className="text-[10px] text-blue-300">Ask Career Assistant</span>
+          <span className="text-[10px] text-cyan-300">Ask anything</span>
         </div>
       </button>
     );
@@ -89,10 +89,10 @@ export function FloatingAssistantModal() {
   return (
     <div 
       id="floating-ai-assistant-window"
-      className={`fixed z-50 transition-all duration-300 flex flex-col rounded-3xl bg-[#0a0b12]/95 border border-white/15 shadow-[0_20px_60px_rgba(0,0,0,0.8)] backdrop-blur-2xl ${
+      className={`fixed z-50 transition-all duration-300 flex flex-col rounded-3xl bg-[#0a0b12]/98 border border-cyan-500/30 shadow-[0_20px_60px_rgba(0,0,0,0.9)] backdrop-blur-2xl ${
         isExpanded 
-          ? 'inset-4 md:inset-10' 
-          : 'bottom-4 right-4 md:bottom-6 md:right-6 w-[94vw] md:w-[440px] h-[580px] max-h-[88vh]'
+          ? 'inset-2 sm:inset-6 md:inset-10' 
+          : 'inset-x-2 bottom-16 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[440px] h-[540px] sm:h-[580px] max-h-[85vh]'
       }`}
     >
       {/* Assistant Header */}

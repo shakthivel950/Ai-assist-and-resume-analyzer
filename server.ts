@@ -19,6 +19,69 @@ function getGeminiClient(): GoogleGenAI | null {
   return geminiClient;
 }
 
+// Resilient multi-model fallback chain ordered by speed, latency, and stability
+const CANDIDATE_MODELS = [
+  'gemini-2.5-flash',
+  'gemini-2.0-flash',
+  'gemini-1.5-flash',
+  'gemini-3.7-flash'
+];
+
+async function generateContentWithFallback(
+  ai: GoogleGenAI,
+  requestParams: {
+    contents: any;
+    config?: any;
+    preferredModel?: string;
+  }
+): Promise<{ text: string; modelUsed: string }> {
+  const modelsToTry = requestParams.preferredModel
+    ? [requestParams.preferredModel, ...CANDIDATE_MODELS.filter(m => m !== requestParams.preferredModel)]
+    : CANDIDATE_MODELS;
+
+  let lastError: any = null;
+
+  for (const model of modelsToTry) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents: requestParams.contents,
+          config: requestParams.config,
+        });
+
+        if (response && response.text) {
+          return { text: response.text, modelUsed: model };
+        }
+      } catch (err: any) {
+        lastError = err;
+        const errMsg = String(err?.message || err || '');
+        const isTransient =
+          err?.status === 503 ||
+          err?.status === 429 ||
+          err?.code === 503 ||
+          err?.code === 429 ||
+          errMsg.includes('503') ||
+          errMsg.includes('429') ||
+          errMsg.includes('high demand') ||
+          errMsg.includes('UNAVAILABLE') ||
+          errMsg.includes('RESOURCE_EXHAUSTED') ||
+          errMsg.includes('Overloaded');
+
+        if (isTransient && attempt === 1) {
+          await new Promise(r => setTimeout(r, 600));
+          continue;
+        }
+
+        console.warn(`[AI Engine] Model ${model} failed (attempt ${attempt}): ${errMsg.slice(0, 120)}. Trying next candidate model.`);
+        break;
+      }
+    }
+  }
+
+  throw lastError || new Error('All candidate AI models were unavailable or busy.');
+}
+
 async function startServer() {
   const app = express();
   const PORT = 3000;
@@ -34,7 +97,7 @@ async function startServer() {
   app.get('/api/status', (req, res) => {
     res.json({
       hasApiKey: Boolean(process.env.GEMINI_API_KEY),
-      model: 'gemini-3.7-flash',
+      model: 'gemini-2.5-flash (with auto-fallback)',
       engine: 'SkillSphere AI Core'
     });
   });
@@ -54,6 +117,7 @@ async function startServer() {
         // Fallback demo indicator
         return res.json({
           source: 'demo_engine',
+          data: null,
           message: 'AI key not detected. Using high-fidelity semantic demo engine.'
         });
       }
@@ -99,13 +163,14 @@ Perform the full 10-point analysis:
 
 Also extract standard structured fields for platform integration. Return valid JSON according to schema.`;
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-3.7-flash',
-        contents: prompt,
-        config: {
-          systemInstruction,
-          responseMimeType: 'application/json',
-          responseSchema: {
+      try {
+        const { text, modelUsed } = await generateContentWithFallback(ai, {
+          preferredModel: 'gemini-2.5-flash',
+          contents: prompt,
+          config: {
+            systemInstruction,
+            responseMimeType: 'application/json',
+            responseSchema: {
             type: Type.OBJECT,
             properties: {
               personalInfo: {
@@ -275,14 +340,22 @@ Also extract standard structured fields for platform integration. Return valid J
         }
       });
 
-      const parsed = JSON.parse(response.text || '{}');
-      return res.json({
-        source: 'gemini-3.7-flash',
-        data: parsed
-      });
+        const parsed = JSON.parse(text || '{}');
+        return res.json({
+          source: modelUsed,
+          data: parsed
+        });
+      } catch (geminiError: any) {
+        console.warn('[AI Engine] All Gemini models busy/unavailable during /api/analyze-resume. Returning graceful semantic fallback.');
+        return res.json({
+          source: 'semantic_fallback',
+          data: null,
+          message: 'AI models temporarily experiencing high demand. Using high-precision local semantic extraction engine.'
+        });
+      }
     } catch (err: any) {
       console.error('Error in /api/analyze-resume:', err);
-      res.status(500).json({ error: 'AI analysis failed', details: err.message });
+      res.json({ source: 'semantic_fallback', data: null, message: err.message });
     }
   });
 
@@ -315,35 +388,64 @@ Current User Context:
 
 Provide an inspiring, actionable, concise, and structured answer. Use bold bullet points and clear steps. Avoid fluff.`;
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-3.7-flash',
-        contents: message,
-        config: {
-          systemInstruction: systemPrompt,
-          temperature: 0.7,
-        }
-      });
+      try {
+        const { text, modelUsed } = await generateContentWithFallback(ai, {
+          preferredModel: 'gemini-2.5-flash',
+          contents: message,
+          config: {
+            systemInstruction: systemPrompt,
+            temperature: 0.7,
+          }
+        });
 
-      return res.json({
-        source: 'gemini-3.7-flash',
-        reply: response.text
-      });
+        return res.json({
+          source: modelUsed,
+          reply: text
+        });
+      } catch (aiErr: any) {
+        console.warn('Assistant model temporarily unavailable, defaulting to knowledge base:', aiErr?.message);
+        return res.json({
+          source: 'demo_engine',
+          reply: null
+        });
+      }
     } catch (err: any) {
       console.error('Error in /api/ask-assistant:', err);
-      res.status(500).json({ error: 'Assistant query failed', details: err.message });
+      res.json({ source: 'demo_engine', reply: null });
     }
   });
 
   // AI Resume Improvement Engine
   app.post('/api/improve-resume', async (req, res) => {
     try {
-      const { resumeSummary, skills, targetRole } = req.body;
+      const { bulletPoint, resumeSummary, skills, targetRole } = req.body;
       const ai = getGeminiClient();
 
       if (!ai) {
-        return res.json({ source: 'demo_engine', report: null });
+        return res.json({ source: 'demo_engine', report: null, improvedBullet: null });
       }
 
+      // Handle single bullet point enhancement
+      if (bulletPoint) {
+        const prompt = `You are an elite ATS resume coach. Rewrite this resume bullet point to make it punchy, quantified, and high-impact for a ${targetRole || 'Software Engineering'} role.
+Original Bullet: "${bulletPoint}"
+Return ONLY the single rewritten bullet point without quotation marks or explanations.`;
+
+        try {
+          const { text } = await generateContentWithFallback(ai, {
+            preferredModel: 'gemini-2.5-flash',
+            contents: prompt,
+            config: {
+              temperature: 0.5
+            }
+          });
+          return res.json({ source: 'ai', improvedBullet: text.trim() });
+        } catch (bulletErr) {
+          return res.json({ source: 'demo_engine', improvedBullet: null });
+        }
+      }
+
+      // Handle full resume summary / ATS breakdown
       const prompt = `You are an executive ATS resume coach.
 Review this candidate profile targeting "${targetRole || 'Full Stack Developer'}":
 Summary: ${resumeSummary || 'Computer Science Graduate with web and backend projects.'}
@@ -351,59 +453,63 @@ Skills: ${(skills || []).join(', ')}
 
 Analyze ATS compatibility, skill relevance, action verb strength, and quantify impact. Return JSON.`;
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-3.7-flash',
-        contents: prompt,
-        config: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              overallScore: { type: Type.INTEGER },
-              atsScore: { type: Type.INTEGER },
-              categoryScores: {
-                type: Type.OBJECT,
-                properties: {
-                  ats: { type: Type.INTEGER },
-                  skills: { type: Type.INTEGER },
-                  experience: { type: Type.INTEGER },
-                  projects: { type: Type.INTEGER },
-                  education: { type: Type.INTEGER },
-                  keywords: { type: Type.INTEGER }
-                },
-                required: ['ats', 'skills', 'experience', 'projects', 'education', 'keywords']
-              },
-              suggestions: {
-                type: Type.ARRAY,
-                items: {
+      try {
+        const { text, modelUsed } = await generateContentWithFallback(ai, {
+          preferredModel: 'gemini-2.5-flash',
+          contents: prompt,
+          config: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                overallScore: { type: Type.INTEGER },
+                atsScore: { type: Type.INTEGER },
+                categoryScores: {
                   type: Type.OBJECT,
                   properties: {
-                    category: { type: Type.STRING },
-                    priority: { type: Type.STRING, description: 'critical | high | medium' },
-                    title: { type: Type.STRING },
-                    advice: { type: Type.STRING },
-                    beforeExample: { type: Type.STRING },
-                    afterExample: { type: Type.STRING }
+                    ats: { type: Type.INTEGER },
+                    skills: { type: Type.INTEGER },
+                    experience: { type: Type.INTEGER },
+                    projects: { type: Type.INTEGER },
+                    education: { type: Type.INTEGER },
+                    keywords: { type: Type.INTEGER }
                   },
-                  required: ['category', 'priority', 'title', 'advice']
-                }
+                  required: ['ats', 'skills', 'experience', 'projects', 'education', 'keywords']
+                },
+                suggestions: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      category: { type: Type.STRING },
+                      priority: { type: Type.STRING, description: 'critical | high | medium' },
+                      title: { type: Type.STRING },
+                      advice: { type: Type.STRING },
+                      beforeExample: { type: Type.STRING },
+                      afterExample: { type: Type.STRING }
+                    },
+                    required: ['category', 'priority', 'title', 'advice']
+                  }
+                },
+                missingKeywords: {
+                  type: Type.ARRAY,
+                  items: { type: Type.STRING }
+                },
+                summaryFeedback: { type: Type.STRING }
               },
-              missingKeywords: {
-                type: Type.ARRAY,
-                items: { type: Type.STRING }
-              },
-              summaryFeedback: { type: Type.STRING }
-            },
-            required: ['overallScore', 'atsScore', 'categoryScores', 'suggestions', 'missingKeywords', 'summaryFeedback']
+              required: ['overallScore', 'atsScore', 'categoryScores', 'suggestions', 'missingKeywords', 'summaryFeedback']
+            }
           }
-        }
-      });
+        });
 
-      const parsed = JSON.parse(response.text || '{}');
-      return res.json({ source: 'gemini-3.7-flash', report: parsed });
+        const parsed = JSON.parse(text || '{}');
+        return res.json({ source: modelUsed, report: parsed });
+      } catch (reportErr) {
+        return res.json({ source: 'demo_engine', report: null });
+      }
     } catch (err: any) {
       console.error('Error in /api/improve-resume:', err);
-      res.status(500).json({ error: 'Improvement analysis failed', details: err.message });
+      res.json({ source: 'demo_engine', report: null, improvedBullet: null });
     }
   });
 

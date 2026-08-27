@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Navbar } from './components/layout/Navbar';
+import { BottomNav } from './components/layout/BottomNav';
 import { HomePage } from './pages/HomePage';
 import { ResumeUploadPage } from './pages/ResumeUploadPage';
 import { SkillGapPage } from './pages/SkillGapPage';
@@ -26,20 +27,20 @@ function MainAppContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050508] text-slate-100 flex flex-col selection:bg-blue-500 selection:text-white atmospheric-canvas relative overflow-hidden">
+    <div className="min-h-screen bg-[#050508] text-slate-100 flex flex-col selection:bg-blue-500 selection:text-white atmospheric-canvas relative overflow-x-hidden">
       {/* Atmospheric Ambient Glowing Orbs */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <div className="ambient-orb-top" />
         <div className="ambient-orb-bottom" />
       </div>
 
-      {/* Top Glass Navigation Bar */}
-      <div className="relative z-50">
+      {/* Top Navigation Bar (Desktop & Tablet) */}
+      <div className="relative z-40">
         <Navbar currentTab={currentTab} onSelectTab={handleNavigate} />
       </div>
 
       {/* Main Interactive Stage */}
-      <main className="flex-1 w-full relative z-10">
+      <main className="flex-1 w-full relative z-10 pb-20 sm:pb-12">
         {currentTab === 'home' && (
           <HomePage onNavigate={handleNavigate} />
         )}
@@ -76,6 +77,9 @@ function MainAppContent() {
           <SettingsPage />
         )}
       </main>
+
+      {/* Mobile Sticky Bottom Navigation (Mobile < 640px) */}
+      <BottomNav currentTab={currentTab} onSelectTab={handleNavigate} />
 
       {/* Persistent Floating 3D AI Assistant */}
       <div className="relative z-50">

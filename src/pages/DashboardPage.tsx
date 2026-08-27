@@ -91,19 +91,19 @@ export function DashboardPage({ onNavigate }: { onNavigate: (tab: string) => voi
       </div>
 
       {/* Gamification Hub (Requirement #20) */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Level Card */}
         <div className="p-5 rounded-3xl glass-panel-interactive border-amber-500/30 flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-amber-950/80 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
-            <Flame className="w-7 h-7 animate-bounce" style={{ animationDuration: '2s' }} />
+          <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-amber-950/80 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
+            <Flame className="w-6 h-6 sm:w-7 sm:h-7 animate-bounce" style={{ animationDuration: '2s' }} />
           </div>
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Career Level</span>
-            <h3 className="text-xl font-black text-white">Level {gamification.level}</h3>
+            <h3 className="text-lg sm:text-xl font-black text-white truncate">Level {gamification.level}</h3>
             <div className="w-full h-1.5 bg-slate-800 rounded-full mt-1 overflow-hidden">
               <div 
                 className="h-full bg-amber-400 rounded-full"
-                style={{ width: `${(gamification.xp / gamification.nextLevelXp) * 100}%` }}
+                style={{ width: `${Math.min(100, (gamification.xp / Math.max(1, gamification.nextLevelXp)) * 100)}%` }}
               />
             </div>
             <span className="text-[10px] text-amber-300 font-mono mt-0.5 block">{gamification.xp} / {gamification.nextLevelXp} XP</span>
@@ -112,34 +112,34 @@ export function DashboardPage({ onNavigate }: { onNavigate: (tab: string) => voi
 
         {/* Streak Card */}
         <div className="p-5 rounded-3xl glass-panel-interactive border-slate-800 flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-rose-950/80 border border-rose-500/40 flex items-center justify-center text-rose-400 shrink-0">
-            <Calendar className="w-7 h-7" />
+          <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-rose-950/80 border border-rose-500/40 flex items-center justify-center text-rose-400 shrink-0">
+            <Calendar className="w-6 h-6 sm:w-7 sm:h-7" />
           </div>
-          <div>
+          <div className="flex-1 min-w-0">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Learning Streak</span>
-            <h3 className="text-2xl font-black text-white">{gamification.streakDays} Days</h3>
-            <span className="text-[11px] text-emerald-400">Consistency bonus +20%</span>
+            <h3 className="text-xl sm:text-2xl font-black text-white">{gamification.streakDays} Days</h3>
+            <span className="text-[11px] text-emerald-400 truncate block">Consistency bonus +20%</span>
           </div>
         </div>
 
         {/* Badges Earned */}
         <div className="p-5 rounded-3xl glass-panel-interactive border-slate-800 flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-indigo-950/80 border border-indigo-500/40 flex items-center justify-center text-indigo-400 shrink-0">
-            <Award className="w-7 h-7" />
+          <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-indigo-950/80 border border-indigo-500/40 flex items-center justify-center text-indigo-400 shrink-0">
+            <Award className="w-6 h-6 sm:w-7 sm:h-7" />
           </div>
-          <div>
+          <div className="flex-1 min-w-0">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Badges Unlocked</span>
-            <h3 className="text-2xl font-black text-white">{unlockedBadgesCount} / {totalBadgesCount}</h3>
-            <span className="text-[11px] text-cyan-300">Next: Cloud Explorer</span>
+            <h3 className="text-xl sm:text-2xl font-black text-white">{unlockedBadgesCount} / {totalBadgesCount}</h3>
+            <span className="text-[11px] text-cyan-300 truncate block">Next: Cloud Explorer</span>
           </div>
         </div>
 
         {/* Instant XP Boost Action */}
-        <div className="p-5 rounded-3xl glass-panel-interactive border-slate-800 flex flex-col justify-between">
+        <div className="p-5 rounded-3xl glass-panel-interactive border-slate-800 flex flex-col justify-between gap-3 sm:gap-0">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Quick XP Action</span>
           <button
             onClick={() => addXp(150, 'Completed daily career readiness practice')}
-            className="py-2 px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md"
+            className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Claim +150 Daily XP</span>

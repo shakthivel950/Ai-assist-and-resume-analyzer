@@ -163,15 +163,15 @@ export function ResumeUploadPage({ onAnalysisFinished }: ResumeUploadPageProps) 
         <div className="lg:col-span-7 space-y-6">
           <div className="p-6 rounded-3xl glass-panel-glow border-slate-800 space-y-5">
             {/* Tab Selection: Upload File vs Paste vs Demo */}
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
               <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">
                 1. Resume Input
               </span>
-              <div className="flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl text-xs">
+              <div className="flex flex-wrap items-center gap-1 bg-slate-900 p-1 rounded-xl text-xs">
                 <button
                   id="tab-upload-file"
                   onClick={() => setInputMode('upload')}
-                  className={`px-3 py-1 rounded-lg font-medium transition-all ${
+                  className={`px-2.5 sm:px-3 py-1 rounded-lg font-medium transition-all ${
                     inputMode === 'upload' ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -180,7 +180,7 @@ export function ResumeUploadPage({ onAnalysisFinished }: ResumeUploadPageProps) 
                 <button
                   id="tab-paste-text"
                   onClick={() => setInputMode('paste')}
-                  className={`px-3 py-1 rounded-lg font-medium transition-all ${
+                  className={`px-2.5 sm:px-3 py-1 rounded-lg font-medium transition-all ${
                     inputMode === 'paste' ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -197,7 +197,7 @@ export function ResumeUploadPage({ onAnalysisFinished }: ResumeUploadPageProps) 
                       content: ''
                     });
                   }}
-                  className={`px-3 py-1 rounded-lg font-medium transition-all ${
+                  className={`px-2.5 sm:px-3 py-1 rounded-lg font-medium transition-all ${
                     inputMode === 'demo' ? 'bg-indigo-500 text-white font-bold' : 'text-slate-400 hover:text-white'
                   }`}
                 >
