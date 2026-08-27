@@ -1,0 +1,8 @@
+{
+  "name": "Copy of SkillSphere AI",
+  "description": "Futuristic AI-assisted resume analyzer and 3D skill gap intelligence platform with career roadmaps, real-time readiness scoring, and AI mentorship.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
